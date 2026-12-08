@@ -1,0 +1,19 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f0f12;color:#f4f4f5}
+a{color:#e879f9}.top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#18181b;border-bottom:1px solid #27272a;z-index:10}
+.logo{font-weight:800;font-size:18px}.badge18{background:#e879f9;color:#111;border-radius:999px;padding:2px 8px;font-size:12px}
+main{max-width:720px;margin:0 auto;padding:16px}.card{background:#18181b;border:1px solid #27272a;border-radius:16px;padding:18px;margin-bottom:14px}
+.center{text-align:center}h1,h2{margin:0 0 8px}h3{margin:0 0 6px}.muted{color:#a1a1aa}.small{font-size:13px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #3f3f46;background:#27272a;color:#fff;margin:6px 0}
+button{cursor:pointer;border:0;border-radius:999px;padding:10px 18px;font-weight:700}
+.primary{background:#e879f9;color:#111}.big{width:100%;padding:14px}.ghost{background:#27272a;color:#fff}
+.icon-btn{background:#27272a;color:#fff;border-radius:999px;padding:8px 12px}.bell-count{background:#ef4444;border-radius:999px;padding:1px 6px;font-size:12px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:12px 0}.tab{background:#27272a;color:#fff}.tab.active{background:#e879f9;color:#111}
+.nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px}.nav-btn{background:#27272a;color:#fff;white-space:nowrap}.nav-btn.active{background:#e879f9;color:#111}
+.msg{color:#fbbf24}.row{display:flex;gap:8px;align-items:center}.row input,.row select{flex:1}
+.lbl{display:block;text-align:left;font-size:14px;color:#a1a1aa}.empty{text-align:center;padding:32px 12px;color:#a1a1aa}
+.creator-card,.post-card{background:#18181b;border:1px solid #27272a;border-radius:16px;padding:14px;margin-bottom:12px}
+.post-media{width:100%;border-radius:12px;filter:blur(18px);display:block}
+.post-media.unlocked{filter:none}.promo{color:#4ade80;font-weight:700}
+.notif-panel{position:fixed;right:12px;top:60px;background:#18181b;border:1px solid #3f3f46;border-radius:12px;padding:12px;width:min(360px,90vw);z-index:20;max-height:60vh;overflow:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:30}.modal-card{background:#18181b;border-radius:16px;padding:18px;width:min(560px,92vw);max-height:85vh;overflow:auto}
+#pixQr img{max-width:220px;width:100%}.big-code{font-size:22px;font-weight:800;letter-spacing:1px}
