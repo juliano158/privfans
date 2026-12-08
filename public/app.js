@@ -1,6 +1,7 @@
 let token = localStorage.getItem('token') || '';
 let meData = null, homeData = null, currentChat = null;
 let exploreCategory = 'Todas';
+let currentCreator = null, creatorFilter = 'Todos', creatorTab = 'posts';
 const CATEGORIES = ['Todas', 'Fitness', 'Beleza', 'Dança', 'Lifestyle', 'Moda', 'Música', 'Games', 'Culinária'];
 const WD_LABEL = { pendente: 'Pendente', enviado: 'Enviado', concluido: 'Concluído', falhou: 'Falhou' };
 function renderCats(el) {
@@ -22,8 +23,20 @@ const api = async (path, opts = {}) => {
   return d;
 };
 const fileToB64 = f => new Promise((res, rej) => { const rd = new FileReader(); rd.onload = () => res(rd.result); rd.onerror = rej; rd.readAsDataURL(f); });
+const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const avatar = (name, cls) => `<div class="avatar${cls ? ' ' + cls : ''}">${esc((name || '?')[0])}</div>`;
+const seal = `<span class="verified-seal" title="Verificada">&#10003;</span>`;
+const lockSvg = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+const heartSvg = `<svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3 13.3 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4 2.5 0 4.7 1.9 4.7 4.8 0 4-4 7.2-9 11.2z"/></svg>`;
+const commentSvg = `<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg>`;
+const saveSvg = `<svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg>`;
+const fmtDate = iso => { try { return new Date(iso).toLocaleDateString('pt-BR'); } catch { return ''; } };
+const brl = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+function lockedBlock(creatorId, label) {
+  return `<div class="locked-media"><div class="locked-p">P</div><div class="lock">${lockSvg}</div><p>${label || 'Conteúdo bloqueado — assine para desbloquear'}</p><button class="primary" data-sub="${creatorId}">Assinar por Pix</button></div>`;
+}
 function showPix(p) {
-  $('#pixAmount').textContent = `Valor: R$ ${Number(p.amount).toFixed(2)} — criadora recebe R$ ${Number(p.creator_share).toFixed(2)} (85%).`;
+  $('#pixAmount').textContent = `Valor: ${brl(p.amount)} — criadora recebe ${brl(p.creator_share)} (85%).`;
   $('#pixQr').innerHTML = p.qr_base64 ? `<img src="${p.qr_base64.startsWith('data:') ? p.qr_base64 : 'data:image/png;base64,' + p.qr_base64}">` : '';
   $('#pixCode').value = p.pix_code || '';
   $('#pixModal').hidden = false;
@@ -48,16 +61,21 @@ async function loadHome() {
   renderCats($('#exploreCatChips'));
   const feed = $('#feedList'); feed.innerHTML = '';
   $('#feedEmpty').hidden = homeData.posts.length > 0;
-  $('#liveBanner').innerHTML = homeData.creators.filter(c => c.live).map(c => `<div class="card">🔴 <b>${c.name}</b> está ao vivo agora</div>`).join('');
+  $('#liveBanner').innerHTML = homeData.creators.filter(c => c.live).map(c => `<div class="card">&#128308; <b>${esc(c.name)}</b> está ao vivo agora</div>`).join('');
   homeData.posts.forEach(p => {
     const sub = homeData.mySubscriptions.includes(p.creatorId);
     const div = document.createElement('div'); div.className = 'post-card';
-    div.innerHTML = `<b>${p.creatorName}</b> <span class="muted">@${p.creatorUsername}</span><p>${p.caption || ''}</p>${p.media_url ? `<img class="post-media ${sub ? 'unlocked' : ''}" src="${p.media_url}">` : ''}<p class="muted small">${sub ? 'Assinante — conteúdo liberado' : 'Assine para ver sem blur'}</p><div class="row"><button class="ghost" data-like="${p.id}">${p.liked ? '♥' : '♡'} Curtir</button><button class="ghost" data-save="${p.id}">${p.saved ? 'Salvo ✓' : 'Salvar'}</button><button class="ghost" data-report="${p.id}">Denunciar</button></div>`;
+    const media = !p.media_url ? '' : sub
+      ? (p.media_type === 'video' ? `<video class="post-media" src="${p.media_url}" controls></video>` : `<img class="post-media" src="${p.media_url}">`)
+      : lockedBlock(p.creator_id);
+    div.innerHTML = `<div class="post-head">${avatar(p.creatorName)}<div><div class="post-name">${esc(p.creatorName)} ${seal}</div><div class="post-handle">@${esc(p.creatorUsername)}</div></div><span class="post-date">${fmtDate(p.created_at)}</span></div><p>${esc(p.caption || '')}</p>${media}${sub ? '' : '<p class="muted small">Assine para ver sem bloqueio</p>'}<div class="post-actions"><button class="action-btn${p.liked ? ' liked' : ''}" data-like="${p.id}">${heartSvg} Curtir</button><button class="action-btn" data-comment="${p.creator_id}">${commentSvg} Comentar</button><button class="action-btn" data-save="${p.id}">${saveSvg} ${p.saved ? 'Salvo' : 'Salvar'}</button><button class="action-btn" data-report="${p.id}">Denunciar</button></div>`;
     feed.appendChild(div);
   });
   feed.querySelectorAll('[data-like]').forEach(b => b.onclick = async () => { await api(`/api/posts/${b.dataset.like}/like`, { method: 'POST' }); loadHome(); });
   feed.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => { await api(`/api/posts/${b.dataset.save}/save`, { method: 'POST' }); loadHome(); });
+  feed.querySelectorAll('[data-comment]').forEach(b => b.onclick = () => openChat(+b.dataset.comment));
   feed.querySelectorAll('[data-report]').forEach(b => b.onclick = async () => { await api('/api/report', { method: 'POST', body: JSON.stringify({ targetType: 'post', targetId: +b.dataset.report, reason: 'Conteúdo impróprio' }) }); alert('Denúncia enviada para moderação.'); });
+  feed.querySelectorAll('[data-sub]').forEach(b => b.onclick = async () => { try { const p = await api('/api/subscribe', { method: 'POST', body: JSON.stringify({ creatorId: +b.dataset.sub, plan: 'Mensal' }) }); showPix(p); } catch (e) { alert(e.message); } });
   const ex = $('#exploreList'); ex.innerHTML = '';
   const sort = $('#exploreSort').value;
   let { creators } = await api('/api/explore?sort=' + sort);
@@ -65,43 +83,113 @@ async function loadHome() {
   $('#exploreEmpty').hidden = creators.length > 0;
   creators.forEach(c => {
     const div = document.createElement('div'); div.className = 'creator-card';
-    div.innerHTML = `<b>${c.name}</b> <span class="muted">@${c.username} · ${c.category}</span><p>${c.tagline || c.bio || ''}</p><p>${c.promoPercent ? `<span class="promo">-${c.promoPercent}% HOJE</span> ` : ''}R$ ${c.price.toFixed(2)}/mês ${c.originalPrice !== c.price ? `<s class="muted">R$ ${c.originalPrice.toFixed(2)}</s>` : ''} · ${c.subsCount} assinantes</p><div class="row">${c.isMine ? `<button class="primary" data-manage="${c.id}">Gerenciar meu perfil</button>` : `<button class="primary" data-sub="${c.id}">Assinar por Pix</button><button class="ghost" data-tip="${c.id}">Mimo</button><button class="ghost" data-chat="${c.id}">Mensagem</button>`}</div>`;
+    div.innerHTML = `<div class="post-head">${avatar(c.name)}<div><div class="post-name"><a href="#" data-profile="${c.id}" style="color:inherit">${esc(c.name)}</a> ${seal}</div><div class="post-handle">@${esc(c.username)} · ${esc(c.category)}</div></div><span class="post-date"><span class="price">${brl(c.price)}/mês</span></span></div><p>${esc(c.tagline || c.bio || '')}</p><p>${c.promoPercent ? `<span class="promo">-${c.promoPercent}% HOJE</span> ` : ''}${c.originalPrice !== c.price ? `<s class="muted">${brl(c.originalPrice)}</s> ` : ''}${c.subsCount} assinantes</p><div class="row">${c.isMine ? `<button class="primary" data-manage="${c.id}">Gerenciar meu perfil</button><button class="ghost" data-profile-btn="${c.id}">Ver meu perfil</button>` : `<button class="primary" data-sub="${c.id}">Assinar por Pix</button><button class="ghost" data-tip="${c.id}">Mimo</button><button class="ghost" data-chat="${c.id}">Mensagem</button>`}</div>`;
     ex.appendChild(div);
   });
+  ex.querySelectorAll('[data-profile]').forEach(a => a.onclick = e => { e.preventDefault(); openCreator(+a.dataset.profile); });
+  ex.querySelectorAll('[data-profile-btn]').forEach(b => b.onclick = () => openCreator(+b.dataset.profileBtn));
   ex.querySelectorAll('[data-manage]').forEach(b => b.onclick = () => { switchTab('create'); loadPanel(); });
   ex.querySelectorAll('[data-sub]').forEach(b => b.onclick = async () => { try { const p = await api('/api/subscribe', { method: 'POST', body: JSON.stringify({ creatorId: +b.dataset.sub, plan: 'Mensal' }) }); showPix(p); } catch (e) { alert(e.message); } });
   ex.querySelectorAll('[data-tip]').forEach(b => b.onclick = async () => { const v = prompt('Valor do mimo (mín. R$ 10):', '10'); if (!v) return; try { const p = await api('/api/tip', { method: 'POST', body: JSON.stringify({ creatorId: +b.dataset.tip, amount: +v }) }); showPix(p); } catch (e) { alert(e.message); } });
   ex.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => openChat(+b.dataset.chat));
 }
+function creatorPosts(c) { return (homeData?.posts || []).filter(p => p.creator_id === c.id || p.creatorId === c.id); }
+function openCreator(id) {
+  const c = (homeData?.creators || []).find(x => x.id === id);
+  if (!c) return;
+  currentCreator = c; creatorFilter = 'Todos'; creatorTab = 'posts';
+  renderCreatorProfile();
+  document.querySelectorAll('.tabpane').forEach(p => p.hidden = true);
+  $('#creatorView').hidden = false;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  window.scrollTo({ top: 0 });
+}
+function renderCreatorProfile() {
+  const c = currentCreator; if (!c) return;
+  const sub = homeData.mySubscriptions.includes(c.id);
+  const posts = creatorPosts(c);
+  const photos = posts.filter(p => p.media_type !== 'video').length;
+  const videos = posts.filter(p => p.media_type === 'video').length;
+  const paid = posts.filter(p => !sub).length;
+  const bio = c.bio || c.tagline || '';
+  const bioShort = bio.length > 120;
+  const plans = [
+    { name: '1 mês', plan: 'Mensal', price: c.price },
+    { name: '3 meses', plan: 'Trimestral', price: +(c.price * 3).toFixed(2) },
+    { name: '12 meses', plan: 'Anual', price: +(c.price * 12).toFixed(2) },
+  ];
+  let grid = posts.slice();
+  if (creatorFilter === 'Fotos') grid = grid.filter(p => p.media_type !== 'video');
+  if (creatorFilter === 'Vídeos') grid = grid.filter(p => p.media_type === 'video');
+  if (creatorFilter === 'Pagos') grid = grid.filter(p => !sub);
+  const gridHtml = grid.length ? grid.map(p => {
+    if (!p.media_url) return `<div class="grid-item"><div class="locked-mini"><span class="mini-p">P</span>${lockSvg}</div></div>`;
+    if (sub) return `<div class="grid-item">${p.media_type === 'video' ? `<video src="${p.media_url}" controls></video>` : `<img src="${p.media_url}">`}</div>`;
+    return `<div class="grid-item"><div class="locked-mini"><span class="mini-p">P</span>${lockSvg}</div></div>`;
+  }).join('') : '<p class="muted">Nenhum conteúdo nesse filtro ainda.</p>';
+  const listHtml = posts.length ? posts.map(p => {
+    const media = !p.media_url ? '' : sub
+      ? (p.media_type === 'video' ? `<video class="post-media" src="${p.media_url}" controls></video>` : `<img class="post-media" src="${p.media_url}">`)
+      : lockedBlock(c.id);
+    return `<div class="post-card"><p>${esc(p.caption || '')}</p>${media}<div class="post-actions"><button class="action-btn" data-like="${p.id}">${heartSvg} Curtir</button><button class="action-btn" data-save="${p.id}">${saveSvg} Salvar</button></div></div>`;
+  }).join('') : '<p class="muted">Nenhuma postagem ainda.</p>';
+  $('#creatorProfile').innerHTML = `<div class="creator-profile">
+    <div class="cover"><div class="cover-p">P</div></div>
+    <div class="creator-head">
+      ${avatar(c.name, 'lg')}
+      <div class="creator-name">${esc(c.name)} ${seal}</div>
+      <div class="post-handle">@${esc(c.username)} · ${esc(c.category)}</div>
+      <p class="creator-bio">${esc(bioShort ? bio.slice(0, 120) + '…' : bio)} ${bioShort ? `<button class="read-more" id="bioMore">Ler mais</button>` : ''}</p>
+      <div class="counters"><span>&#128247; <b>${photos}</b> fotos</span><span>&#127909; <b>${videos}</b> vídeos</span><span>&#128274; <b>${paid}</b> postagens pagas</span><span>&#9829; <b>${c.subsCount}</b> assinantes</span></div>
+      ${c.isMine ? `<button class="plan-btn" data-manage-profile="${c.id}"><span>Gerenciar meu perfil</span><span class="plan-price">Criadora</span></button>`
+        : plans.map(pl => `<button class="plan-btn" data-plan="${pl.plan}" data-creator="${c.id}"><span>${pl.name}${c.promoPercent ? ` · -${c.promoPercent}%` : ''}</span><span class="plan-price">${brl(pl.price)}</span></button>`).join('')}
+      ${c.isMine ? '' : `<div class="row"><button class="ghost" data-tip-profile="${c.id}">Enviar mimo</button><button class="ghost" data-chat-profile="${c.id}">Enviar mensagem</button></div>`}
+    </div>
+    <div class="profile-tabs"><button class="tab${creatorTab === 'posts' ? ' active' : ''}" data-ptab="posts">Postagens</button><button class="tab${creatorTab === 'media' ? ' active' : ''}" data-ptab="media">Mídias</button></div>
+    <div class="filter-row">${['Todos', 'Fotos', 'Vídeos', 'Pagos'].map(f => `<button class="filter-pill${creatorFilter === f ? ' active' : ''}" data-filter="${f}">${f}</button>`).join('')}</div>
+    ${creatorTab === 'posts' ? `<div>${listHtml}</div>` : `<div class="media-grid">${gridHtml}</div>`}
+  </div>`;
+  const bioBtn = $('#bioMore');
+  if (bioBtn) bioBtn.onclick = () => { const el = bioBtn.parentElement; el.innerHTML = esc(bio); };
+  document.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => { creatorTab = b.dataset.ptab; renderCreatorProfile(); });
+  document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { creatorFilter = b.dataset.filter; renderCreatorProfile(); });
+  document.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => { try { const p = await api('/api/subscribe', { method: 'POST', body: JSON.stringify({ creatorId: +b.dataset.creator, plan: b.dataset.plan }) }); showPix(p); } catch (e) { alert(e.message); } });
+  document.querySelectorAll('[data-manage-profile]').forEach(b => b.onclick = () => { switchTab('create'); loadPanel(); });
+  document.querySelectorAll('[data-tip-profile]').forEach(b => b.onclick = async () => { const v = prompt('Valor do mimo (mín. R$ 10):', '10'); if (!v) return; try { const p = await api('/api/tip', { method: 'POST', body: JSON.stringify({ creatorId: +b.dataset.tipProfile, amount: +v }) }); showPix(p); } catch (e) { alert(e.message); } });
+  document.querySelectorAll('[data-chat-profile]').forEach(b => b.onclick = () => openChat(+b.dataset.chatProfile));
+  document.querySelectorAll('#creatorProfile [data-like]').forEach(b => b.onclick = async () => { await api(`/api/posts/${b.dataset.like}/like`, { method: 'POST' }); loadHome(); renderCreatorProfile(); });
+  document.querySelectorAll('#creatorProfile [data-save]').forEach(b => b.onclick = async () => { await api(`/api/posts/${b.dataset.save}/save`, { method: 'POST' }); loadHome(); renderCreatorProfile(); });
+  document.querySelectorAll('#creatorProfile [data-sub]').forEach(b => b.onclick = async () => { try { const p = await api('/api/subscribe', { method: 'POST', body: JSON.stringify({ creatorId: +b.dataset.sub, plan: 'Mensal' }) }); showPix(p); } catch (e) { alert(e.message); } });
+}
 async function openChat(id) {
   currentChat = id; switchTab('chat');
   const d = await api('/api/chat/' + id);
   $('#chatBox').hidden = false; $('#chatTitle').textContent = d.creator.name;
-  $('#chatMsgs').innerHTML = d.messages.map(m => `<p><b>${m.sender_id === meData.account.id ? 'Você' : d.creator.name}:</b> ${m.body === null ? '🔒 Conteúdo pago — pague para desbloquear' : m.body} ${m.price > 0 && !m.unlocked && m.sender_id !== meData.account.id ? `<button class="ghost" data-unlock="${m.id}">Desbloquear R$ ${m.price.toFixed(2)}</button>` : ''}</p>`).join('') || '<p class="muted">Nenhuma conversa ainda.</p>';
+  $('#chatMsgs').innerHTML = d.messages.map(m => `<div class="chat-msg"><b>${m.sender_id === meData.account.id ? 'Você' : esc(d.creator.name)}:</b> ${m.body === null ? '&#128274; Conteúdo pago — pague para desbloquear' : esc(m.body)} ${m.price > 0 && !m.unlocked && m.sender_id !== meData.account.id ? `<button class="ghost" data-unlock="${m.id}">Desbloquear ${brl(m.price)}</button>` : ''}</div>`).join('') || '<p class="muted">Nenhuma conversa ainda.</p>';
   $('#chatList').innerHTML = '';
   document.querySelectorAll('[data-unlock]').forEach(b => b.onclick = async () => { try { const p = await api(`/api/chat/message/${b.dataset.unlock}/unlock`, { method: 'POST' }); showPix(p); } catch (e) { alert(e.message); } });
 }
 async function loadPanel() {
   try {
     const p = await api('/api/creator/panel');
-    $('#panelBox').innerHTML = `<p>Saldo disponível: <b>R$ ${p.balance.toFixed(2)}</b> · Total ganho: R$ ${p.totalEarned.toFixed(2)}</p><p class="muted small">Você fica com 85% de cada venda.</p><div class="row"><input id="wdAmount" type="number" min="10" placeholder="Valor do saque (R$)"><input id="wdPix" placeholder="Sua chave Pix" value="${p.pixKey || ''}"></div><button id="wdBtn" class="primary">Solicitar saque via Pix</button><p class="muted small">Pendente — o Pix será enviado manualmente. A chave Pix só aparece aqui, no painel da criadora — nunca na conta de fã.</p>${p.withdrawals && p.withdrawals.length ? `<ul class="wd-list">${p.withdrawals.map(w => `<li><span>R$ ${Number(w.amount).toFixed(2)}</span><span class="wd-status ${w.status}">${WD_LABEL[w.status] || w.status}</span></li>`).join('')}</ul>` : ''}`;
+    $('#panelBox').innerHTML = `<p>Saldo disponível: <b class="price">${brl(p.balance)}</b> · Total ganho: ${brl(p.totalEarned)}</p><p class="muted small">Você fica com 85% de cada venda.</p><div class="row"><input id="wdAmount" type="number" min="10" placeholder="Valor do saque (R$)"><input id="wdPix" placeholder="Sua chave Pix" value="${p.pixKey || ''}"></div><button id="wdBtn" class="primary">Solicitar saque via Pix</button><p class="muted small">Pendente — o Pix será enviado manualmente. A chave Pix só aparece aqui, no painel da criadora — nunca na conta de fã.</p>${p.withdrawals && p.withdrawals.length ? `<ul class="wd-list">${p.withdrawals.map(w => `<li><span>${brl(w.amount)}</span><span class="wd-status ${w.status}">${WD_LABEL[w.status] || w.status}</span></li>`).join('')}</ul>` : ''}`;
     $('#wdBtn').onclick = async () => { try { const r = await api('/api/creator/withdraw', { method: 'POST', body: JSON.stringify({ amount: +$('#wdAmount').value, pixKey: $('#wdPix').value }) }); alert('Pedido de saque registrado. Status: pendente — o Pix será enviado manualmente.'); loadPanel(); } catch (e) { alert(e.message); } };
   } catch { $('#panelBox').innerHTML = '<p class="muted">Crie seu perfil para ver saldo, ganhos e saques aqui.</p>'; }
 }
 async function loadAccount() {
   const a = meData.account;
-  $('#profileBox').innerHTML = `<p><b>${a.name}</b><br>${a.email}<br>Nascimento: ${a.birth_date} · Idade: ${Math.floor((Date.now() - new Date(a.birth_date)) / 31557600000)} anos<br>Verificação 18+: <b>${a.verification_status}</b><br>Indicado por: ${a.referred_by_code || '—'}</p><div class="row"><input id="nameEdit" value="${a.name}"><button id="nameSave" class="ghost">Salvar nome</button></div>`;
+  $('#profileBox').innerHTML = `<p><b>${esc(a.name)}</b><br>${esc(a.email)}<br>Nascimento: ${esc(a.birth_date)} · Idade: ${Math.floor((Date.now() - new Date(a.birth_date)) / 31557600000)} anos<br>Verificação 18+: <b>${esc(a.verification_status)}</b><br>Indicado por: ${esc(a.referred_by_code || '—')}</p><div class="row"><input id="nameEdit" value="${esc(a.name)}"><button id="nameSave" class="ghost">Salvar nome</button></div>`;
   $('#nameSave').onclick = async () => { await api('/api/me/profile', { method: 'POST', body: JSON.stringify({ name: $('#nameEdit').value }) }); loadMe(); };
   const r = await api('/api/referral');
-  $('#referralBox').innerHTML = `<p class="big-code">${r.code}</p><p>${r.referredCount} pessoa(s) entraram com seu código.</p><div class="row"><button id="copyRef" class="primary">Copiar código</button><button id="shareRef" class="ghost">Compartilhar</button></div>`;
+  $('#referralBox').innerHTML = `<p class="big-code">${esc(r.code)}</p><p>${r.referredCount} pessoa(s) entraram com seu código.</p><div class="row"><button id="copyRef" class="primary">Copiar código</button><button id="shareRef" class="ghost">Compartilhar</button></div>`;
   $('#copyRef').onclick = async () => { await navigator.clipboard.writeText(r.code); alert('Código copiado.'); };
   $('#shareRef').onclick = async () => { if (navigator.share) await navigator.share({ text: `Entra na plataforma com meu código ${r.code}` }); else await navigator.clipboard.writeText(r.code); };
   const s = await api('/api/saved');
-  $('#savedBox').innerHTML = s.posts.length ? s.posts.map(p => `<p>${p.caption || 'Post salvo'}</p>`).join('') : '<p class="muted">Nenhum post salvo ainda.</p>';
+  $('#savedBox').innerHTML = s.posts.length ? s.posts.map(p => `<p>${esc(p.caption || 'Post salvo')}</p>`).join('') : '<p class="muted">Nenhum post salvo ainda.</p>';
   $('#subsBox').innerHTML = homeData?.mySubscriptions.length ? homeData.mySubscriptions.map(id => `<p>Assinatura ativa — criadora #${id}</p>`).join('') : '<p class="muted">Nenhuma assinatura ativa.</p>';
 }
 async function loadNotifs() {
-  try { const n = await api('/api/notifications'); const c = $('#bellCount'); c.hidden = n.unreadCount === 0; c.textContent = n.unreadCount; $('#notifPanel').innerHTML = '<h3>Notificações</h3>' + (n.notifications.map(x => `<p><b>${x.title}</b><br>${x.body}</p>`).join('') || '<p class="muted">Nada por aqui ainda. Assinaturas, mimos, mensagens, lives e promoções aparecem aqui.</p>') + '<button id="markSeen" class="ghost">Marcar todas como lidas</button>'; const b = $('#markSeen'); if (b) b.onclick = async () => { await api('/api/notifications/seen', { method: 'POST' }); loadNotifs(); }; } catch {}
+  try { const n = await api('/api/notifications'); const c = $('#bellCount'); c.hidden = n.unreadCount === 0; c.textContent = n.unreadCount; $('#notifPanel').innerHTML = '<h3>Notificações</h3>' + (n.notifications.map(x => `<p><b>${esc(x.title)}</b><br>${esc(x.body)}</p>`).join('') || '<p class="muted">Nada por aqui ainda. Assinaturas, mimos, mensagens, lives e promoções aparecem aqui.</p>') + '<button id="markSeen" class="ghost">Marcar todas como lidas</button>'; const b = $('#markSeen'); if (b) b.onclick = async () => { await api('/api/notifications/seen', { method: 'POST' }); loadNotifs(); }; } catch {}
 }
 function switchTab(name) {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
@@ -115,6 +203,9 @@ const heroRegister = $('#heroRegister'); if (heroRegister) heroRegister.onclick 
 const heroLogin = $('#heroLogin'); if (heroLogin) heroLogin.onclick = () => { $('#tabLogin').click(); $('#loginForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 const heroCreator = $('#heroCreator'); if (heroCreator) heroCreator.onclick = () => { $('#tabRegister').click(); $('#registerForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 const emptyCreatorBtn = $('#emptyCreatorBtn'); if (emptyCreatorBtn) emptyCreatorBtn.onclick = () => switchTab('create');
+const loadMoreBtn = $('#loadMoreBtn'); if (loadMoreBtn) loadMoreBtn.onclick = () => loadHome();
+const forgotLink = $('#forgotLink'); if (forgotLink) forgotLink.onclick = () => { $('#authMsg').textContent = 'Para recuperar a senha, fale com o suporte da plataforma.'; };
+const creatorBack = $('#creatorBack'); if (creatorBack) creatorBack.onclick = () => switchTab('explore');
 $('#exploreSort').onchange = loadHome;
 $('#bellBtn').onclick = () => { const p = $('#notifPanel'); p.hidden = !p.hidden; };
 $('#logoutBtn').onclick = () => { localStorage.removeItem('token'); location.reload(); };
