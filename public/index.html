@@ -4,67 +4,71 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PrivFans — Conteúdo Exclusivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <header class="top">
-  <div class="logo"><b>PrivFans</b> <span class="badge18">18+</span></div>
+  <div class="logo">privfans<span class="dot">.</span> <span class="badge18">18+</span></div>
   <div class="top-actions">
-    <button id="bellBtn" class="icon-btn" title="Notificações">🔔 <span id="bellCount" class="bell-count" hidden>0</span></button>
+    <button id="bellBtn" class="icon-btn" title="Notificações">&#128276; <span id="bellCount" class="bell-count" hidden>0</span></button>
     <button id="logoutBtn" class="ghost" hidden>Sair</button>
   </div>
 </header>
 <div id="notifPanel" class="notif-panel" hidden></div>
 
 <main id="app">
-  <!-- LANDING PÚBLICA (visitante anônimo) -->
+  <!-- TELA INICIAL / LOGIN (duas metades) -->
   <section id="authView">
-    <div class="hero">
-      <h1>Assine e desbloqueie tudo, <span>sem limites</span></h1>
-      <p>Conteúdo exclusivo, direto com quem você admira. Assine criadoras, mande mimos e receba conteúdo pago por mensagem. Tudo por Pix.</p>
-      <div class="cta-row">
-        <button id="heroRegister" class="primary big" style="width:auto;padding:14px 26px">Criar conta grátis</button>
-        <button id="heroLogin" class="ghost">Entrar</button>
+    <div class="auth-split">
+      <div class="auth-left">
+        <div class="auth-logo">privfans<span class="dot">.</span></div>
+        <p class="auth-sub">Conteúdo exclusivo, direto com quem você admira.</p>
+        <div class="tabs"><button id="tabLogin" class="tab active">Entrar</button><button id="tabRegister" class="tab">Criar conta</button></div>
+        <form id="loginForm">
+          <input name="email" type="email" placeholder="E-mail/CPF" required>
+          <input name="password" type="password" placeholder="Senha" required>
+          <div class="forgot-row"><button type="button" id="forgotLink" class="linklike">Esqueceu sua senha?</button></div>
+          <button class="primary big">Entrar</button>
+        </form>
+        <form id="registerForm" hidden>
+          <input name="name" type="text" placeholder="Nome completo" required>
+          <input name="email" type="email" placeholder="E-mail" required>
+          <input name="password" type="password" placeholder="Senha (mín. 6)" minlength="6" required>
+          <label class="lbl">Data de nascimento <input name="birthDate" type="date" required></label>
+          <input name="cpf" type="text" placeholder="CPF (só números)" inputmode="numeric" required>
+          <input name="referralCode" type="text" placeholder="Código de quem te indicou (opcional)">
+          <p class="muted small">Você precisa ter 18 anos ou mais. Seu CPF é conferido na hora.</p>
+          <button class="primary big">Criar minha conta</button>
+        </form>
+        <p id="authMsg" class="msg"></p>
+        <div class="divider">ou entrar com</div>
+        <p class="auth-switch">Não tem uma conta? <button type="button" id="heroRegister" class="linklike">Cadastre-se</button></p>
+        <p class="auth-switch">Já tem uma conta? <button type="button" id="heroLogin" class="linklike">Entrar</button></p>
+        <p class="muted small" style="text-align:center">Ao criar a conta você concorda com os <a href="#" data-legal="termos">Termos</a> e a <a href="#" data-legal="privacidade">Privacidade</a>.</p>
+        <div class="auth-perks">
+          <span class="perk">Criadoras ficam com 85%</span>
+          <span class="perk">Só Pix, sem cartão</span>
+          <span class="perk">Verificação 18+</span>
+        </div>
       </div>
-      <div class="perks">
-        <span class="perk">✦ Criadoras ficam com 85%</span>
-        <span class="perk">⚡ Só Pix, sem cartão</span>
-        <span class="perk">🔒 Verificação 18+</span>
+      <div class="auth-right">
+        <div class="giant-p">P</div>
+        <div class="auth-slogan">
+          <h1>Monetize, do seu jeito!</h1>
+          <p>Você fica com 85% de cada venda — assinatura e conteúdo pago por mensagem. O Pix cobra 12% e a plataforma fica com só 3%. Saque via Pix, com painel de saldo.</p>
+          <button id="heroCreator" class="ghost">Quero ser criadora</button>
+        </div>
       </div>
-    </div>
-    <div class="creator-cta">
-      <p class="big85">85%</p>
-      <h2>Você cria conteúdo? Venda aqui de verdade</h2>
-      <p>Você fica com 85% de cada venda — assinatura e conteúdo pago por mensagem. O Pix cobra 12% e a plataforma fica com só 3%. Saque via Pix, com painel de saldo.</p>
-      <button id="heroCreator" class="ghost">Quero ser criadora</button>
-    </div>
-    <div class="card center">
-      <h2>Conteúdo exclusivo, direto com quem você admira.</h2>
-      <p class="muted">Crie sua conta para entrar. O feed só abre depois do login e da verificação 18+.</p>
-    <div class="tabs"><button id="tabLogin" class="tab active">Entrar</button><button id="tabRegister" class="tab">Criar conta</button></div>
-    <form id="loginForm">
-      <input name="email" type="email" placeholder="E-mail" required>
-      <input name="password" type="password" placeholder="Senha" required>
-      <button class="primary big">Entrar</button>
-    </form>
-    <form id="registerForm" hidden>
-      <input name="name" type="text" placeholder="Nome completo" required>
-      <input name="email" type="email" placeholder="E-mail" required>
-      <input name="password" type="password" placeholder="Senha (mín. 6)" minlength="6" required>
-      <label class="lbl">Data de nascimento <input name="birthDate" type="date" required></label>
-      <input name="cpf" type="text" placeholder="CPF (só números)" inputmode="numeric" required>
-      <input name="referralCode" type="text" placeholder="Código de quem te indicou (opcional)">
-      <p class="muted small">Você precisa ter 18 anos ou mais. Seu CPF é conferido na hora.</p>
-      <button class="primary big">Criar minha conta</button>
-    </form>
-    <p id="authMsg" class="msg"></p>
-    <p class="muted small">Ao criar a conta você concorda com os <a href="#" data-legal="termos">Termos</a> e a <a href="#" data-legal="privacidade">Privacidade</a>.</p>
     </div>
   </section>
 
-  <!-- VERIFY -->
+  <!-- VERIFICAÇÃO 18+ -->
   <section id="verifyView" class="card" hidden>
-    <h2>Verificação 18+</h2>
+    <p class="section-label">Verificação 18+</p>
+    <h2>Confirme sua identidade</h2>
     <p class="muted">Envie seu documento e uma selfie segurando ele. Se tudo bater com o cadastro, a aprovação é automática.</p>
     <form id="verifyForm">
       <select name="docType"><option>RG</option><option>CNH</option><option>Passaporte</option></select>
@@ -81,7 +85,7 @@
     <div id="verifyChecks"></div>
   </section>
 
-  <!-- MAIN -->
+  <!-- ÁREA LOGADA -->
   <section id="mainView" hidden>
     <nav class="nav">
       <button data-tab="feed" class="nav-btn active">Feed</button>
@@ -90,45 +94,121 @@
       <button data-tab="create" class="nav-btn">Criar</button>
       <button data-tab="account" class="nav-btn">Conta</button>
     </nav>
+
     <div id="tab-feed" class="tabpane">
-      <div class="feed-hero">
-        <h2>Assine e desbloqueie tudo, <span>sem limites</span></h2>
-        <p class="muted">As criadoras ficam com 85% de cada venda. Tudo por Pix, com verificação 18+.</p>
+      <div class="featured">
+        <div>
+          <p class="section-label">Conteúdos em destaque</p>
+          <h2>Assine e desbloqueie tudo, sem limites</h2>
+          <p>As criadoras ficam com 85% de cada venda. Tudo por Pix, com verificação 18+.</p>
+        </div>
+        <button id="loadMoreBtn" class="ghost">Carregar mais conteúdos</button>
       </div>
       <div id="catChips" class="cats"></div>
-      <div id="liveBanner"></div><div id="feedList"></div>
+      <div id="liveBanner"></div>
+      <div id="feedList"></div>
       <div id="feedEmpty" class="empty" hidden>
+        <div class="empty-p">P</div>
         <h3>Feed vazio por enquanto</h3>
         <p>Quando a primeira criadora real criar o perfil e publicar, o conteúdo aparece aqui.</p>
         <p class="muted small">Nenhuma criadora de exemplo — só criadoras reais.</p>
         <button id="emptyCreatorBtn" class="primary">Quero ser a primeira criadora</button>
       </div>
     </div>
+
     <div id="tab-explore" class="tabpane" hidden>
+      <p class="section-label">Explorar</p>
+      <h2>Encontre criadoras</h2>
       <div id="exploreCatChips" class="cats"></div>
       <div class="row"><select id="exploreSort"><option value="em_alta">Em alta</option><option value="menor_preco">Menor preço</option><option value="mais_novas">Mais novas</option></select></div>
-      <div id="exploreList"></div><div id="exploreEmpty" class="empty" hidden><h3>Nenhuma criadora ainda</h3><p>Seja a primeira: vá em Criar e faça seu perfil.</p><p class="muted small">Você fica com 85% de cada venda.</p></div>
+      <div id="exploreList"></div>
+      <div id="exploreEmpty" class="empty" hidden>
+        <div class="empty-p">P</div>
+        <h3>Nenhuma criadora ainda</h3>
+        <p>Seja a primeira: vá em Criar e faça seu perfil.</p>
+        <p class="muted small">Você fica com 85% de cada venda.</p>
+      </div>
     </div>
-    <div id="tab-chat" class="tabpane" hidden><div id="chatList"></div><div id="chatBox" hidden><h3 id="chatTitle"></h3><div id="chatMsgs"></div><div class="row"><input id="chatInput" placeholder="Escreva uma mensagem..."><button id="chatSend" class="primary">Enviar</button></div><div class="row"><input id="ppvPrice" type="number" min="10" placeholder="Preço do conteúdo pago (R$)"><button id="ppvSend" class="ghost">Enviar conteúdo pago</button></div></div></div>
+
+    <div id="tab-chat" class="tabpane" hidden>
+      <p class="section-label">Mensagens</p>
+      <h2>Suas conversas</h2>
+      <div id="chatList"></div>
+      <div id="chatBox" hidden>
+        <h3 id="chatTitle"></h3>
+        <div id="chatMsgs"></div>
+        <div class="row"><input id="chatInput" placeholder="Escreva uma mensagem..."><button id="chatSend" class="primary">Enviar</button></div>
+        <div class="row"><input id="ppvPrice" type="number" min="10" placeholder="Preço do conteúdo pago (R$)"><button id="ppvSend" class="ghost">Enviar conteúdo pago</button></div>
+      </div>
+    </div>
+
     <div id="tab-create" class="tabpane" hidden>
-      <div class="card"><h2>Virar criadora</h2><p class="muted">Você fica com 85% de cada venda. O Pix cobra 12% e a plataforma fica com 3%.</p>
+      <p class="section-label">Criar</p>
+      <h2>Virar criadora</h2>
+      <div class="card"><h2>Seu perfil de criadora</h2><p class="muted">Você fica com 85% de cada venda. O Pix cobra 12% e a plataforma fica com 3%.</p>
         <form id="creatorForm"><input name="name" placeholder="Nome artístico" required><input name="username" placeholder="Nome de usuário" required><input name="bio" placeholder="Bio"><input name="category" placeholder="Categoria (ex: Lifestyle)"><input name="tagline" placeholder="Frase curta"><input name="price" type="number" step="0.01" min="10" placeholder="Preço mensal (R$)" required><button class="primary big">Criar meu perfil de criadora</button></form><p id="creatorMsg" class="msg"></p></div>
       <div class="card"><h2>Publicar post</h2><form id="postForm"><input name="caption" placeholder="Legenda"><label class="lbl">Foto ou vídeo <input name="media" type="file" accept="image/*,video/*"></label><button class="primary">Publicar</button></form><p id="postMsg" class="msg"></p></div>
       <div class="card"><h2>Painel da criadora</h2><div id="panelBox"><p class="muted">Crie seu perfil para ver saldo, ganhos e saques aqui.</p></div></div>
       <div class="card"><h2>Promoção e live</h2><div class="row"><input id="promoPct" type="number" min="5" max="90" placeholder="% de desconto"><button id="promoBtn" class="primary">Criar promoção relâmpago</button></div><div class="row"><input id="liveTitle" placeholder="Título da live"><input id="liveWhen" type="datetime-local"><button id="liveBtn" class="primary">Agendar live</button></div><p id="createMsg2" class="msg"></p></div>
     </div>
+
     <div id="tab-account" class="tabpane" hidden>
+      <p class="section-label">Conta</p>
+      <h2>Minha conta</h2>
       <div class="card"><h2>Meu perfil e dados</h2><div id="profileBox"></div></div>
       <div class="card"><h2>Indique e ganhe</h2><div id="referralBox"></div></div>
       <div class="card"><h2>Meus salvos</h2><div id="savedBox"></div></div>
       <div class="card"><h2>Minhas assinaturas</h2><div id="subsBox"></div></div>
       <div class="card"><h2>Legal</h2><p><a href="#" data-legal="termos">Termos de uso</a> · <a href="#" data-legal="privacidade">Privacidade</a> · <a href="#" data-legal="lgpd">LGPD</a> · <a href="#" data-legal="moderacao">Moderação e denúncias</a></p><div class="row"><select id="lgpdKind"><option value="acesso">Acesso aos meus dados</option><option value="correcao">Correção</option><option value="exclusao">Exclusão</option></select><button id="lgpdBtn" class="ghost">Enviar pedido LGPD</button></div></div>
     </div>
+
+    <!-- PERFIL DA CRIADORA -->
+    <div id="creatorView" class="tabpane" hidden>
+      <button id="creatorBack" class="ghost" style="margin-bottom:14px">&larr; Voltar</button>
+      <div id="creatorProfile"></div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button data-tab="feed" class="nav-btn active"><span class="bn-ico">&#8962;</span>Feed</button>
+      <button data-tab="explore" class="nav-btn"><span class="bn-ico">&#128269;</span>Explorar</button>
+      <button data-tab="chat" class="nav-btn"><span class="bn-ico">&#9998;</span>Mensagens</button>
+      <button data-tab="create" class="nav-btn"><span class="bn-ico">+</span>Criar</button>
+      <button data-tab="account" class="nav-btn"><span class="bn-ico">&#9786;</span>Conta</button>
+    </nav>
   </section>
 
   <div id="legalModal" class="modal" hidden><div class="modal-card"><button id="legalClose" class="ghost">Fechar</button><div id="legalBody"></div></div></div>
   <div id="pixModal" class="modal" hidden><div class="modal-card"><button id="pixClose" class="ghost">Fechar</button><h2>Pague com Pix</h2><p id="pixAmount"></p><div id="pixQr"></div><textarea id="pixCode" readonly rows="4"></textarea><button id="pixCopy" class="primary">Copiar código Pix</button><p class="muted small">O conteúdo só libera quando o pagamento for confirmado.</p></div></div>
 </main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">privfans<span class="dot">.</span></div>
+      <p style="color:#9CA3AF;font-size:14px">Conteúdo exclusivo, direto com quem você admira. Só Pix, verificação 18+ e 85% para as criadoras.</p>
+    </div>
+    <div>
+      <h4>Institucional</h4>
+      <a href="#" data-legal="termos">Sobre a plataforma</a>
+      <a href="#" data-legal="termos">Como funciona</a>
+      <a href="#" data-legal="privacidade">Privacidade</a>
+    </div>
+    <div>
+      <h4>Criador</h4>
+      <a href="#" data-legal="termos">Seja uma criadora</a>
+      <a href="#" data-legal="termos">Taxas: 85% para você</a>
+      <a href="#" data-legal="moderacao">Moderação e denúncias</a>
+    </div>
+    <div>
+      <h4>Informações legais</h4>
+      <a href="#" data-legal="termos">Termos de uso</a>
+      <a href="#" data-legal="privacidade">Política de privacidade</a>
+      <a href="#" data-legal="lgpd">LGPD</a>
+      <a href="#" data-legal="moderacao">Moderação</a>
+    </div>
+  </div>
+  <div class="footer-base"><span>privfans. — Plataforma 18+</span><span>Só Pix · Criadoras ficam com 85%</span></div>
+</footer>
 <script src="/app.js"></script>
 </body>
 </html>
