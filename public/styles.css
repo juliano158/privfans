@@ -17,3 +17,4 @@ button{cursor:pointer;border:0;border-radius:999px;padding:10px 18px;font-weight
 .notif-panel{position:fixed;right:12px;top:60px;background:#18181b;border:1px solid #3f3f46;border-radius:12px;padding:12px;width:min(360px,90vw);z-index:20;max-height:60vh;overflow:auto}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:30}.modal-card{background:#18181b;border-radius:16px;padding:18px;width:min(560px,92vw);max-height:85vh;overflow:auto}
 #pixQr img{max-width:220px;width:100%}.big-code{font-size:22px;font-weight:800;letter-spacing:1px}
+.modal[hidden]{display:none}
